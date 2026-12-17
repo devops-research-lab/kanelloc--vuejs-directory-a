@@ -1,38 +1,35 @@
 name: Update Libraries Workflow
-
-on:
-  schedule:
-    # Run every 12 hours
-    - cron: '0 */12 * * *'
-
 jobs:
   update-libraries:
     runs-on: ubuntu-latest
     permissions:
       contents: write
       packages: write
-
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
+    - name: Checkout Repository
+      uses: actions/checkout@v4
+    - name: Setup
+      uses: actions/setup-node@v4
+      with:
+        node-version-file: .nvmrc
+        cache: npm
+    - name: Install Dependencies
+      run: npm ci
+    - name: Run update-libraries.js Script
+      run: node scripts/update-libraries.js
+    - name: Commit and Push libraries changes
+      run: 'git config user.email ""
 
-      - name: Setup
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: 'npm'
+        git config user.name "kanelloc[bot]"
 
-      - name: Install Dependencies
-        run: npm ci
+        git add -A
 
-      - name: Run update-libraries.js Script
-        run: node scripts/update-libraries.js
+        git commit -m "[ci skip] automatically update libraries info" -a || echo "No changes to commit"
 
-      - name: Commit and Push libraries changes
-        run: |
-          git config user.email ""
-          git config user.name "kanelloc[bot]"
-          git add -A
-          git commit -m "[ci skip] automatically update libraries info" -a || echo "No changes to commit"
-          git pull --rebase
-          git push origin main
+        git pull --rebase
+
+        git push origin main
+
+        '
+'on':
+  workflow_dispatch: null
